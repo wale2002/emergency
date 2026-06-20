@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RapidGem Emergency Command</title>
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f4;
+  --panel: #ffffff;
+  --ink: #17201b;
+  --muted: #66736b;
+  --line: #dfe5df;
+  --brand: #0c7a5a;
+  --brand-strong: #075f46;
+  --danger: #b42318;
+  --warning: #b54708;
+  --good: #027a48;
+  --soft-green: #e8f5ef;
+  --soft-red: #fff0ed;
+  --soft-yellow: #fff5d6;
+  --shadow: 0 20px 70px rgba(23, 32, 27, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #111b17;
+  color: #f5faf7;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.brand,
+.line-status,
+.topbar,
+.panel-header,
+.report-row,
+.responder-card,
+.timeline-item {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: #f4c430;
+  color: #111b17;
+  border-radius: 8px;
+  font-weight: 900;
+}
+
+.brand span,
+.line-status span {
+  display: block;
+  color: #acc0b6;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.nav-list {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-item {
+  border: 0;
+  background: transparent;
+  color: #dbe8e1;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.line-status {
+  margin-top: auto;
+  gap: 12px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.pulse {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #16b364;
+  box-shadow: 0 0 0 8px rgba(22, 179, 100, 0.16);
+}
+
+.main {
+  padding: 28px;
+  overflow: hidden;
+}
+
+.topbar {
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--brand);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.08;
+}
+
+h2 {
+  margin-bottom: 4px;
+  font-size: 19px;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.primary-button,
+.secondary-button,
+.icon-button {
+  border: 0;
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.primary-button {
+  background: var(--brand);
+  color: white;
+}
+
+.primary-button:hover {
+  background: var(--brand-strong);
+}
+
+.secondary-button,
+.icon-button {
+  background: #e7ece8;
+  color: var(--ink);
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.metric,
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.metric {
+  padding: 18px;
+}
+
+.metric span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 34px;
+  margin-top: 8px;
+}
+
+.metric.danger {
+  background: var(--soft-red);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.8fr);
+  gap: 18px;
+}
+
+.panel {
+  padding: 18px;
+  min-width: 0;
+}
+
+.panel-header {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.panel-header p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+select,
+input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.report-list {
+  display: grid;
+  gap: 10px;
+}
+
+.report-row {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 8px;
+  padding: 14px;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-row.active {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(12, 122, 90, 0.12);
+}
+
+.severity {
+  width: 86px;
+  flex: 0 0 auto;
+  text-align: center;
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.severity.Critical,
+.severity.High {
+  color: var(--danger);
+  background: var(--soft-red);
+}
+
+.severity.Medium {
+  color: var(--warning);
+  background: var(--soft-yellow);
+}
+
+.severity.Low {
+  color: var(--good);
+  background: var(--soft-green);
+}
+
+.report-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.report-copy strong,
+.report-copy span {
+  display: block;
+}
+
+.report-copy strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-copy span {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.report-detail {
+  color: var(--muted);
+}
+
+.detail-title {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.detail-chip {
+  background: #f8faf8;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.detail-chip span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail-chip strong {
+  color: var(--ink);
+}
+
+.transcript {
+  border-left: 4px solid var(--brand);
+  background: #f8faf8;
+  padding: 12px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.5;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.responder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.responder-card {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.responder-card span,
+.timeline-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.status-pill {
+  border-radius: 999px;
+  background: var(--soft-green);
+  color: var(--good);
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.timeline {
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-item {
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand);
+  margin-top: 4px;
+  flex: 0 0 auto;
+}
+
+.settings-panel {
+  max-width: 860px;
+}
+
+.settings-form {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  max-width: 360px;
+  background: #111b17;
+  color: #fff;
+  border-radius: 8px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow);
+  transform: translateY(150%);
+  transition: transform 160ms ease;
+}
+
+.toast.show {
+  transform: translateY(0);
+}
+
+@media (max-width: 1100px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+  }
+
+  .nav-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .workspace-grid,
+  .metric-grid,
+  .responder-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .main,
+  .sidebar {
+    padding: 16px;
+  }
+
+  .topbar,
+  .panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .metric-grid,
+  .workspace-grid,
+  .responder-grid,
+  .detail-grid,
+  .nav-list {
+    grid-template-columns: 1fr;
+  }
+
+  .report-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark">RG</div>
+          <div>
+            <strong>RapidGem</strong>
+            <span>Emergency Command</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="reports" type="button">
+            <span>Reports</span>
+          </button>
+          <button class="nav-item" data-view="responders" type="button">
+            <span>Responders</span>
+          </button>
+          <button class="nav-item" data-view="audit" type="button">
+            <span>Audit</span>
+          </button>
+          <button class="nav-item" data-view="settings" type="button">
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="line-status">
+          <span class="pulse"></span>
+          <div>
+            <strong>Call Line Active</strong>
+            <span>+1 972 846 0486</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Live operations</p>
+            <h1>Emergency Response Dashboard</h1>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="refreshBtn" type="button" title="Refresh data">Refresh</button>
+            <button class="primary-button" id="simulateBtn" type="button">Add Test Report</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard">
+          <div class="metric-grid">
+            <article class="metric danger">
+              <span>Open Incidents</span>
+              <strong id="openCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Dispatched</span>
+              <strong id="dispatchCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Avg. Call Duration</span>
+              <strong id="avgDuration">0s</strong>
+            </article>
+            <article class="metric">
+              <span>Audit Emails</span>
+              <strong id="auditCount">0</strong>
+            </article>
+          </div>
+
+          <div class="workspace-grid">
+            <section class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <h2>Priority Queue</h2>
+                  <p>Newest emergency reports from recorded calls.</p>
+                </div>
+                <select id="severityFilter" aria-label="Filter reports by severity">
+                  <option value="all">All severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="report-list" id="priorityList"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Selected Report</h2>
+                  <p>Call transcript, recording, and dispatch status.</p>
+                </div>
+              </div>
+              <div class="report-detail" id="reportDetail"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="reports">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>All Reports</h2>
+                <p>Structured reports generated from Twilio recordings.</p>
+              </div>
+              <input id="reportSearch" type="search" placeholder="Search reports" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Created</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Caller</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="responders">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Responder Directory</h2>
+                <p>These contacts match the responder list in Workflow 3.</p>
+              </div>
+              <button class="secondary-button" id="addResponderBtn" type="button">Add Responder</button>
+            </div>
+            <div class="responder-grid" id="responderGrid"></div>
+          </section>
+        </section>
+
+        <section class="view" id="audit">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Audit Timeline</h2>
+                <p>Call intake, transcription, email, and dispatch events.</p>
+              </div>
+              <button class="secondary-button" id="exportBtn" type="button">Export CSV</button>
+            </div>
+            <div class="timeline" id="auditTimeline"></div>
+          </section>
+        </section>
+
+        <section class="view" id="settings">
+          <section class="panel settings-panel">
+            <div class="panel-header">
+              <div>
+                <h2>n8n Connection Settings</h2>
+                <p>Store webhook URLs in this browser for test actions.</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="settings-form">
+              <label>
+                Workflow 1 intake webhook
+                <input name="intakeWebhook" type="url" placeholder="https://rapidgemred.app.n8n.cloud/webhook/..." />
+              </label>
+              <label>
+                Recording complete webhook
+                <input name="recordingWebhook" type="url" placeholder="https://rapidgemred.app.n8n.cloud/webhook/emergency-recording-complete" />
+              </label>
+              <label>
+                Frontend report feed webhook
+                <input name="reportsWebhook" type="url" placeholder="Optional n8n endpoint that returns saved reports" />
+              </label>
+              <button class="primary-button" type="submit">Save Settings</button>
+            </form>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+const STORAGE_KEY = 'rapidgem-dashboard-state';
+const SETTINGS_KEY = 'rapidgem-dashboard-settings';
+
+const sampleReports = [
+  {
+    id: 'RG-1024',
+    createdAt: '2026-06-20T15:29:21.000Z',
+    incidentType: 'Medical',
+    severity: 'High',
+    location: 'Chevy View Road E4 S8P',
+    callerPhone: '+2349135438486',
+    summary: 'Caller reported one person needing urgent help near Chevy View Road.',
+    peopleInjured: 'Yes',
+    dangerPresent: 'Unknown',
+    dispatchPriority: 'P2',
+    recommendedAction: 'Call primary responder and request location confirmation.',
+    recordingUrl: 'https://api.twilio.com/recording/sample.mp3',
+    transcript: 'My name is Rod from NADV with one person in need of help from Chevy View Road E4 S8P. Thank you.',
+    status: 'report_ready',
+    responderName: 'Primary Responder',
+    responderPhone: '+2349135438486',
+    auditEmailStatus: 'sent'
+  },
+  {
+    id: 'RG-1023',
+    createdAt: '2026-06-20T14:57:02.000Z',
+    incidentType: 'Security',
+    severity: 'Critical',
+    location: 'Palmer TX service area',
+    callerPhone: '+2347059300767',
+    summary: 'Caller reported a dangerous area and requested immediate response.',
+    peopleInjured: 'Unknown',
+    dangerPresent: 'Yes',
+    dispatchPriority: 'P1',
+    recommendedAction: 'Escalate to emergency responder immediately.',
+    recordingUrl: 'https://api.twilio.com/recording/sample-2.mp3',
+    transcript: 'There is an emergency and the area is still dangerous. Please send help now.',
+    status: 'dispatch_started',
+    responderName: 'Primary Responder',
+    responderPhone: '+2349135438486',
+    auditEmailStatus: 'sent'
+  },
+  {
+    id: 'RG-1022',
+    createdAt: '2026-06-20T13:10:41.000Z',
+    incidentType: 'Fire',
+    severity: 'Medium',
+    location: 'Bristol TX',
+    callerPhone: '+19728460486',
+    summary: 'Smoke reported near a residential area with no confirmed injuries.',
+    peopleInjured: 'No',
+    dangerPresent: 'Yes',
+    dispatchPriority: 'P2',
+    recommendedAction: 'Send responder to verify smoke source.',
+    recordingUrl: 'https://api.twilio.com/recording/sample-3.mp3',
+    transcript: 'There is smoke around the building. Nobody is injured yet, but it may spread.',
+    status: 'audited',
+    responderName: 'Primary Responder',
+    responderPhone: '+2349135438486',
+    auditEmailStatus: 'sent'
+  }
+];
+
+const responders = [
+  { name: 'Primary Responder', phone: '+2349135438486', role: 'Emergency responder', status: 'Available' },
+  { name: 'Medical Desk', phone: '+2340000000000', role: 'Medical support', status: 'Standby' },
+  { name: 'Field Supervisor', phone: '+2340000000001', role: 'Supervisor', status: 'Available' }
+];
+
+const state = {
+  reports: loadState(),
+  selectedId: null,
+  filter: 'all',
+  search: ''
+};
+
+function loadState() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) return sampleReports;
+
+  try {
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) && parsed.length ? parsed : sampleReports;
+  } catch {
+    return sampleReports;
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.reports));
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat('en-NG', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(new Date(value));
+}
+
+function showToast(message) {
+  const toast = document.querySelector('#toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  window.setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+function getVisibleReports() {
+  return state.reports
+    .filter((report) => state.filter === 'all' || report.severity === state.filter)
+    .filter((report) => {
+      const term = state.search.trim().toLowerCase();
+      if (!term) return true;
+      return `${report.incidentType} ${report.severity} ${report.location} ${report.callerPhone} ${report.summary}`
+        .toLowerCase()
+        .includes(term);
+    })
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function renderMetrics() {
+  const open = state.reports.filter((report) => report.status !== 'closed').length;
+  const dispatched = state.reports.filter((report) => report.status.includes('dispatch')).length;
+  const avgSeconds = Math.round(state.reports.reduce((sum) => sum + 47, 0) / Math.max(state.reports.length, 1));
+  const audit = state.reports.filter((report) => report.auditEmailStatus === 'sent').length;
+
+  document.querySelector('#openCount').textContent = open;
+  document.querySelector('#dispatchCount').textContent = dispatched;
+  document.querySelector('#avgDuration').textContent = `${avgSeconds}s`;
+  document.querySelector('#auditCount').textContent = audit;
+}
+
+function renderPriorityList() {
+  const container = document.querySelector('#priorityList');
+  const reports = getVisibleReports();
+  if (!state.selectedId && reports.length) state.selectedId = reports[0].id;
+
+  container.innerHTML = reports
+    .map((report) => `
+      <button class="report-row ${report.id === state.selectedId ? 'active' : ''}" data-report-id="${report.id}" type="button">
+        <span class="severity ${report.severity}">${report.severity}</span>
+        <span class="report-copy">
+          <strong>${report.incidentType}: ${report.summary}</strong>
+          <span>${report.location} - ${report.callerPhone} - ${formatDate(report.createdAt)}</span>
+        </span>
+      </button>
+    `)
+    .join('');
+}
+
+function renderDetail() {
+  const container = document.querySelector('#reportDetail');
+  const report = state.reports.find((item) => item.id === state.selectedId);
+
+  if (!report) {
+    container.innerHTML = '<p>No report selected.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="detail-title">${report.incidentType} Incident</div>
+    <p>${report.summary}</p>
+    <div class="detail-grid">
+      <div class="detail-chip"><span>Severity</span><strong>${report.severity}</strong></div>
+      <div class="detail-chip"><span>Priority</span><strong>${report.dispatchPriority}</strong></div>
+      <div class="detail-chip"><span>Caller</span><strong>${report.callerPhone}</strong></div>
+      <div class="detail-chip"><span>Responder</span><strong>${report.responderName}</strong></div>
+      <div class="detail-chip"><span>Injured</span><strong>${report.peopleInjured}</strong></div>
+      <div class="detail-chip"><span>Danger</span><strong>${report.dangerPresent}</strong></div>
+    </div>
+    <p><strong>Recommended action:</strong> ${report.recommendedAction}</p>
+    <p class="transcript">${report.transcript}</p>
+    <button class="secondary-button" data-open-recording="${report.recordingUrl}" type="button">Open Recording</button>
+  `;
+}
+
+function renderReportsTable() {
+  const body = document.querySelector('#reportsTable');
+  body.innerHTML = getVisibleReports()
+    .map((report) => `
+      <tr>
+        <td>${formatDate(report.createdAt)}</td>
+        <td>${report.incidentType}</td>
+        <td><span class="severity ${report.severity}">${report.severity}</span></td>
+        <td>${report.callerPhone}</td>
+        <td>${report.location}</td>
+        <td>${report.status}</td>
+      </tr>
+    `)
+    .join('');
+}
+
+function renderResponders() {
+  document.querySelector('#responderGrid').innerHTML = responders
+    .map((responder) => `
+      <article class="responder-card">
+        <div>
+          <strong>${responder.name}</strong>
+          <span>${responder.role}</span>
+          <span>${responder.phone}</span>
+        </div>
+        <span class="status-pill">${responder.status}</span>
+      </article>
+    `)
+    .join('');
+}
+
+function renderAudit() {
+  const events = state.reports.flatMap((report) => [
+    { at: report.createdAt, title: `${report.incidentType} report created`, detail: report.summary },
+    { at: report.createdAt, title: `Audit email ${report.auditEmailStatus}`, detail: `${report.callerPhone} - ${report.recordingUrl}` },
+    { at: report.createdAt, title: `Dispatch status: ${report.status}`, detail: `${report.responderName} ${report.responderPhone}` }
+  ]);
+
+  document.querySelector('#auditTimeline').innerHTML = events
+    .sort((a, b) => new Date(b.at) - new Date(a.at))
+    .map((event) => `
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div>
+          <strong>${event.title}</strong>
+          <span>${event.detail}</span>
+          <span>${formatDate(event.at)}</span>
+        </div>
+      </div>
+    `)
+    .join('');
+}
+
+function renderSettings() {
+  const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+  const form = document.querySelector('#settingsForm');
+  form.intakeWebhook.value = settings.intakeWebhook || 'https://rapidgemred.app.n8n.cloud/webhook/9bd63818-b9f2-4a32-9d34-f6f9cec4d4a8';
+  form.recordingWebhook.value = settings.recordingWebhook || 'https://rapidgemred.app.n8n.cloud/webhook/emergency-recording-complete';
+  form.reportsWebhook.value = settings.reportsWebhook || '';
+}
+
+function renderAll() {
+  renderMetrics();
+  renderPriorityList();
+  renderDetail();
+  renderReportsTable();
+  renderResponders();
+  renderAudit();
+  renderSettings();
+}
+
+function addTestReport() {
+  const severities = ['Critical', 'High', 'Medium', 'Low'];
+  const types = ['Medical', 'Security', 'Fire', 'Rescue'];
+  const severity = severities[Math.floor(Math.random() * severities.length)];
+  const incidentType = types[Math.floor(Math.random() * types.length)];
+  const id = `RG-${Math.floor(1100 + Math.random() * 8999)}`;
+
+  const report = {
+    id,
+    createdAt: new Date().toISOString(),
+    incidentType,
+    severity,
+    location: 'Caller location pending confirmation',
+    callerPhone: '+2349135438486',
+    summary: `Test ${incidentType.toLowerCase()} incident created from dashboard.`,
+    peopleInjured: 'Unknown',
+    dangerPresent: severity === 'Critical' ? 'Yes' : 'Unknown',
+    dispatchPriority: severity === 'Critical' ? 'P1' : 'P2',
+    recommendedAction: 'Review transcript and dispatch primary responder.',
+    recordingUrl: 'https://api.twilio.com/recording/test.mp3',
+    transcript: 'This is a simulated emergency report for dashboard testing.',
+    status: 'report_ready',
+    responderName: 'Primary Responder',
+    responderPhone: '+2349135438486',
+    auditEmailStatus: 'pending'
+  };
+
+  state.reports = [report, ...state.reports];
+  state.selectedId = id;
+  saveState();
+  renderAll();
+  showToast('Test report added.');
+}
+
+async function refreshFromWebhook() {
+  const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+  if (!settings.reportsWebhook) {
+    showToast('Add a report feed webhook in Settings first.');
+    return;
+  }
+
+  try {
+    const response = await fetch(settings.reportsWebhook);
+    if (!response.ok) throw new Error(`Request failed with ${response.status}`);
+    const data = await response.json();
+    state.reports = Array.isArray(data) ? data : data.reports || state.reports;
+    saveState();
+    renderAll();
+    showToast('Reports refreshed from n8n.');
+  } catch (error) {
+    showToast(`Could not refresh reports: ${error.message}`);
+  }
+}
+
+function exportCsv() {
+  const headers = ['createdAt', 'incidentType', 'severity', 'callerPhone', 'location', 'summary', 'status', 'recordingUrl'];
+  const lines = [headers.join(',')].concat(
+    state.reports.map((report) =>
+      headers.map((key) => `"${String(report[key] || '').replaceAll('"', '""')}"`).join(',')
+    )
+  );
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `rapidgem-emergency-reports-${Date.now()}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener('click', (event) => {
+  const nav = event.target.closest('.nav-item');
+  if (nav) {
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.querySelectorAll('.view').forEach((view) => view.classList.remove('active'));
+    nav.classList.add('active');
+    document.querySelector(`#${nav.dataset.view}`).classList.add('active');
+  }
+
+  const row = event.target.closest('[data-report-id]');
+  if (row) {
+    state.selectedId = row.dataset.reportId;
+    renderPriorityList();
+    renderDetail();
+  }
+
+  const recording = event.target.closest('[data-open-recording]');
+  if (recording) {
+    window.open(recording.dataset.openRecording, '_blank', 'noopener');
+  }
+});
+
+document.querySelector('#severityFilter').addEventListener('change', (event) => {
+  state.filter = event.target.value;
+  state.selectedId = null;
+  renderPriorityList();
+  renderDetail();
+});
+
+document.querySelector('#reportSearch').addEventListener('input', (event) => {
+  state.search = event.target.value;
+  renderReportsTable();
+});
+
+document.querySelector('#simulateBtn').addEventListener('click', addTestReport);
+document.querySelector('#refreshBtn').addEventListener('click', refreshFromWebhook);
+document.querySelector('#exportBtn').addEventListener('click', exportCsv);
+document.querySelector('#addResponderBtn').addEventListener('click', () => {
+  showToast('Add responders in Workflow 3 or connect a responder database next.');
+});
+
+document.querySelector('#settingsForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+  showToast('Settings saved in this browser.');
+});
+
+renderAll();
+
+    </script>
+  </body>
+</html>

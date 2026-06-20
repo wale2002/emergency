@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RapidGem Emergency Command</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark">RG</div>
+          <div>
+            <strong>RapidGem</strong>
+            <span>Emergency Command</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="reports" type="button">
+            <span>Reports</span>
+          </button>
+          <button class="nav-item" data-view="responders" type="button">
+            <span>Responders</span>
+          </button>
+          <button class="nav-item" data-view="audit" type="button">
+            <span>Audit</span>
+          </button>
+          <button class="nav-item" data-view="settings" type="button">
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="line-status">
+          <span class="pulse"></span>
+          <div>
+            <strong>Call Line Active</strong>
+            <span>+1 972 846 0486</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Live operations</p>
+            <h1>Emergency Response Dashboard</h1>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="refreshBtn" type="button" title="Refresh data">Refresh</button>
+            <button class="primary-button" id="simulateBtn" type="button">Add Test Report</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard">
+          <div class="metric-grid">
+            <article class="metric danger">
+              <span>Open Incidents</span>
+              <strong id="openCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Dispatched</span>
+              <strong id="dispatchCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Avg. Call Duration</span>
+              <strong id="avgDuration">0s</strong>
+            </article>
+            <article class="metric">
+              <span>Audit Emails</span>
+              <strong id="auditCount">0</strong>
+            </article>
+          </div>
+
+          <div class="workspace-grid">
+            <section class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <h2>Priority Queue</h2>
+                  <p>Newest emergency reports from recorded calls.</p>
+                </div>
+                <select id="severityFilter" aria-label="Filter reports by severity">
+                  <option value="all">All severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="report-list" id="priorityList"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Selected Report</h2>
+                  <p>Call transcript, recording, and dispatch status.</p>
+                </div>
+              </div>
+              <div class="report-detail" id="reportDetail"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="reports">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>All Reports</h2>
+                <p>Structured reports generated from Twilio recordings.</p>
+              </div>
+              <input id="reportSearch" type="search" placeholder="Search reports" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Created</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Caller</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="responders">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Responder Directory</h2>
+                <p>These contacts match the responder list in Workflow 3.</p>
+              </div>
+              <button class="secondary-button" id="addResponderBtn" type="button">Add Responder</button>
+            </div>
+            <div class="responder-grid" id="responderGrid"></div>
+          </section>
+        </section>
+
+        <section class="view" id="audit">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Audit Timeline</h2>
+                <p>Call intake, transcription, email, and dispatch events.</p>
+              </div>
+              <button class="secondary-button" id="exportBtn" type="button">Export CSV</button>
+            </div>
+            <div class="timeline" id="auditTimeline"></div>
+          </section>
+        </section>
+
+        <section class="view" id="settings">
+          <section class="panel settings-panel">
+            <div class="panel-header">
+              <div>
+                <h2>n8n Connection Settings</h2>
+                <p>Store webhook URLs in this browser for test actions.</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="settings-form">
+              <label>
+                Workflow 1 intake webhook
+                <input name="intakeWebhook" type="url" placeholder="https://rapidgemred.app.n8n.cloud/webhook/..." />
+              </label>
+              <label>
+                Recording complete webhook
+                <input name="recordingWebhook" type="url" placeholder="https://rapidgemred.app.n8n.cloud/webhook/emergency-recording-complete" />
+              </label>
+              <label>
+                Frontend report feed webhook
+                <input name="reportsWebhook" type="url" placeholder="Optional n8n endpoint that returns saved reports" />
+              </label>
+              <button class="primary-button" type="submit">Save Settings</button>
+            </form>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
